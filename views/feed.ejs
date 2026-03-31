@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Nexus Feed | Social Stream</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --ink:        #0d1117;
+      --ink-2:      #1e2a38;
+      --ink-3:      #4a5e72;
+      --paper:      #f7f5f0;
+      --paper-2:    #edeae2;
+      --paper-3:    #e2ddd3;
+      --accent:     #c8440c;
+      --accent-2:   #e8692e;
+      --gold:       #c9a84c;
+      --cream:      #fffdf8;
+      --shadow-sm:  0 2px 8px rgba(13,17,23,0.07);
+      --shadow-md:  0 8px 32px rgba(13,17,23,0.10);
+      --shadow-lg:  0 20px 60px rgba(13,17,23,0.14);
+      --r:          4px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--paper);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* ── Masthead ── */
+    .masthead {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 32px 36px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .masthead-bg-text {
+      position: absolute;
+      top: -10px;
+      right: -20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 140px;
+      font-weight: 900;
+      color: rgba(255,255,255,0.035);
+      line-height: 1;
+      letter-spacing: -6px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-eyebrow::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: var(--cream);
+    }
+
+    .brand-tagline {
+      font-size: 0.82rem;
+      color: rgba(247,245,240,0.45);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    .masthead-date {
+      text-align: right;
+      font-size: 0.75rem;
+      color: rgba(247,245,240,0.4);
+      line-height: 1.7;
+      flex-shrink: 0;
+    }
+
+    .masthead-date strong {
+      display: block;
+      font-size: 1.8rem;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      color: rgba(247,245,240,0.8);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .masthead-rule {
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--gold) 50%, var(--accent-2) 100%);
+    }
+
+    /* ── Page layout ── */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    /* ── Compose section ── */
+    .compose-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .compose-label .section-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(200,68,12,0.09);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .compose-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--paper-3);
+    }
+
+    .compose-card {
+      background: var(--cream);
+      border: 1px solid var(--paper-3);
+      border-radius: var(--r);
+      box-shadow: var(--shadow-md);
+      padding: 28px 30px;
+      margin-bottom: 52px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .compose-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    .compose-card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compose-card h2 i {
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .form-row {
+      margin-bottom: 16px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 7px;
+    }
+
+    .form-row input[type="text"],
+    .form-row textarea {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--paper-3);
+      border-radius: var(--r);
+      padding: 11px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      resize: vertical;
+    }
+
+    .form-row input[type="text"]:focus,
+    .form-row textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,68,12,0.12);
+    }
+
+    .form-row input[type="text"]::placeholder,
+    .form-row textarea::placeholder {
+      color: #aaa8a0;
+      font-style: italic;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .file-row label.file-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--ink-3);
+      background: var(--paper-2);
+      border: 1px dashed var(--paper-3);
+      border-radius: var(--r);
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .file-row label.file-btn:hover {
+      background: var(--paper-3);
+      border-color: var(--ink-3);
+    }
+
+    .file-row input[type="file"] { display: none; }
+
+    .file-hint {
+      font-size: 0.75rem;
+      color: #aaa8a0;
+      font-style: italic;
+    }
+
+    .btn-publish {
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      padding: 12px 26px;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: background 0.18s, transform 0.15s;
+    }
+
+    .btn-publish:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* ── Feed section ── */
+    .feed-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .feed-label .section-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      background: var(--paper-2);
+      padding: 4px 10px;
+      border-radius: 2px;
+    }
+
+    .feed-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--paper-3);
+    }
+
+    /* ── Post card ── */
+    .post {
+      background: var(--cream);
+      border: 1px solid var(--paper-3);
+      border-radius: var(--r);
+      margin-bottom: 36px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s, transform 0.2s;
+      animation: fadeUp 0.4s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .post:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .post:nth-child(1) { border-left: 4px solid var(--accent); }
+    .post:nth-child(2) { border-left: 4px solid var(--gold); }
+    .post:nth-child(3) { border-left: 4px solid #3a7d6f; }
+    .post:nth-child(4) { border-left: 4px solid #6b4fa8; }
+    .post:nth-child(5) { border-left: 4px solid var(--accent-2); }
+    .post:nth-child(n+6) { border-left: 4px solid var(--ink-3); }
+
+    .post-body {
+      padding: 26px 28px 20px;
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .author-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-ring {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    /* ── Post actions row (Edit / Delete buttons) ── */
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .post-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(200,68,12,0.09);
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+
+    /* ── Edit toggle button ── */
+    .btn-edit-toggle {
+      background: transparent;
+      border: 1px solid var(--paper-3);
+      color: var(--ink-3);
+      padding: 4px 12px;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .btn-edit-toggle:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .btn-edit-toggle.active {
+      background: var(--ink-2);
+      border-color: var(--ink-2);
+      color: var(--cream);
+    }
+
+    .btn-edit-toggle.active:hover {
+      background: var(--ink-3);
+      border-color: var(--ink-3);
+    }
+
+    .post-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .post-text {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+    }
+
+    .post-image {
+      margin: 10px 0 16px;
+      border-radius: var(--r);
+      overflow: hidden;
+      border: 1px solid var(--paper-3);
+    }
+
+    .post-image img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s;
+    }
+
+    .post-image:hover img { transform: scale(1.02); }
+
+    /* ── Edit section — hidden by default, animates open ── */
+    .edit-section {
+      background: var(--paper);
+      border-top: 1px solid var(--paper-3);
+      padding: 0 28px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  padding 0.3s ease,
+                  opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .edit-section.open {
+      max-height: 600px;
+      padding: 20px 28px 22px;
+      opacity: 1;
+    }
+
+    .edit-toggle-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .edit-toggle-label i { color: var(--gold); }
+
+    .edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 580px) {
+      .edit-grid { grid-template-columns: 1fr; }
+    }
+
+    .edit-grid input[type="text"],
+    .edit-grid textarea {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--paper-3);
+      border-radius: var(--r);
+      padding: 10px 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      color: var(--ink);
+      outline: none;
+      resize: vertical;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .edit-grid input[type="text"]:focus,
+    .edit-grid textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+    }
+
+    .edit-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .edit-file-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--ink-3);
+    }
+
+    .edit-file-row input[type="file"] {
+      font-size: 0.78rem;
+      color: var(--ink-3);
+      border: none;
+      background: none;
+      padding: 0;
+      width: auto;
+    }
+
+    .btn-update {
+      background: var(--ink-2);
+      color: var(--cream);
+      border: none;
+      padding: 9px 20px;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+    }
+
+    .btn-update:hover { background: var(--gold); color: var(--ink); }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid #e0c8c8;
+      color: #b04040;
+      padding: 9px 18px;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-delete:hover { background: #fdf0f0; border-color: #b04040; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      background: var(--cream);
+      border: 1px dashed var(--paper-3);
+      border-radius: var(--r);
+      color: var(--ink-3);
+    }
+
+    .empty-state .em-icon {
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .empty-state p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--ink-3);
+    }
+
+    /* ── Divider ── */
+    .fancy-hr {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 48px 0 36px;
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      opacity: 0.5;
+    }
+
+    .fancy-hr::before, .fancy-hr::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--paper-3);
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .page-btn {
+      background: var(--cream);
+      border: 1px solid var(--paper-3);
+      color: var(--ink-2);
+      padding: 10px 22px;
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .page-btn:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--cream);
+    }
+
+    .page-counter {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      background: var(--paper-2);
+      border: 1px solid var(--paper-3);
+      padding: 10px 18px;
+      border-radius: var(--r);
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      border-top: 1px solid var(--paper-3);
+      padding: 24px 0 0;
+      margin-top: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .site-footer .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .site-footer .footer-copy {
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      opacity: 0.7;
+      font-style: italic;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .masthead-inner { padding: 28px 20px 24px; }
+      .masthead-date { display: none; }
+      .page { padding: 32px 18px 60px; }
+      .compose-card { padding: 22px 20px; }
+      .post-body { padding: 20px 18px; }
+      .edit-section.open { padding: 20px 18px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── MASTHEAD ─────────────────────────────────────────── -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <div class="brand-eyebrow">Live Feed</div>
+      <div class="brand-name">NexusFeed</div>
+      <div class="brand-tagline">connect · share · discover</div>
+    </div>
+    <div class="masthead-date">
+      <strong id="day-num">—</strong>
+      <span id="month-year">Loading…</span>
+    </div>
+  </div>
+  <div class="masthead-bg-text">NF</div>
+  <div class="masthead-rule"></div>
+</header>
+
+<!-- ─── PAGE ─────────────────────────────────────────────── -->
+<div class="page">
+
+  <!-- Compose -->
+  <div class="compose-label">
+    <span class="section-tag">New Pulse</span>
+  </div>
+
+  <div class="compose-card">
+    <h2><i class="fas fa-pen-nib"></i> Compose a new entry</h2>
+    <form action="/posts/upload" method="POST" enctype="multipart/form-data">
+      <div class="form-row">
+        <label>Headline</label>
+        <input type="text" name="title" placeholder="A striking headline…" required>
+      </div>
+      <div class="form-row">
+        <label>Body</label>
+        <textarea name="content" rows="4" placeholder="Share your thoughts, stories, or ideas…" required></textarea>
+      </div>
+      <div class="file-row">
+        <label class="file-btn" for="compose-img">
+          <i class="fas fa-image"></i> Attach image
+        </label>
+        <input type="file" id="compose-img" name="image" accept="image/*">
+        <span class="file-hint">JPG · PNG · GIF — optional</span>
+      </div>
+      <button type="submit" class="btn-publish">
+        <i class="fas fa-paper-plane"></i> Publish
+      </button>
+    </form>
+  </div>
+
+  <!-- Feed -->
+  <div class="feed-label">
+    <span class="section-tag">Latest Pulses</span>
+  </div>
+
+  <% if (posts.length === 0) { %>
+    <div class="empty-state">
+      <div class="em-icon"><i class="fas fa-feather-alt"></i></div>
+      <p>No entries yet — be the first voice in the stream.</p>
+    </div>
+  <% } else { %>
+    <% posts.forEach(function(post, i) { %>
+      <div class="post" data-index="<%= i %>">
+
+        <div class="post-body">
+          <div class="post-meta">
+            <div class="author-chip">
+              <div class="avatar-ring"><i class="fas fa-user"></i></div>
+              <span class="author-name"><%= post.author || "Anonymous" %></span>
+            </div>
+            <!-- Actions: badge + edit toggle + delete -->
+            <div class="post-actions">
+              <span class="post-badge">Pulse</span>
+              <!-- Edit button -->
+    <button
+      type="button"
+      class="btn-edit-toggle"
+      data-target="edit-<%= post.id %>"
+      aria-expanded="false"
+    >
+      <i class="fas fa-pencil-alt"></i> Edit
+    </button>
+
+    <!-- Delete button -->
+    <form action="/posts/<%= post.id %>/delete" method="POST" style="display:inline;">
+      <button type="submit" class="btn-delete">
+        <i class="fas fa-trash"></i> Delete
+      </button>
+    </form>
+  </div>
+</div>
+
+          <div class="post-title"><%= post.title %></div>
+          <div class="post-text"><%= post.content %></div>
+
+          <% if (post.image && post.image.trim() !== "") { %>
+            <div class="post-image">
+              <img src="/uploads/<%= post.image %>" alt="story visual" loading="lazy">
+            </div>
+          <% } %>
+        </div>
+
+<!-- Edit zone — hidden until toggle clicked -->
+<div class="edit-section" id="edit-<%= post.id %>">
+  <div class="edit-toggle-label">
+    <i class="fas fa-pencil-ruler"></i> Edit entry
+  </div>
+
+  <!-- Separate forms: Edit form -->
+  <form action="/posts/edit/<%= post.id %>" method="POST" enctype="multipart/form-data">
+    <div class="edit-grid">
+      <input type="text" name="title" value="<%= post.title %>" required>
+      <textarea name="content" rows="2" required><%= post.content %></textarea>
+    </div>
+    <div class="edit-footer">
+      <div class="edit-file-row">
+        <i class="fas fa-camera" style="opacity:0.5;"></i>
+        <input type="file" name="image" accept="image/*">
+        <span style="opacity:0.55; font-style:italic;">replaces existing</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="submit" class="btn-update">
+          <i class="fas fa-save"></i> Save changes
+        </button>
+
+        <!-- Delete form must be separate -->
+        <form action="/posts/<%= post.id %>/delete" method="POST" style="margin:0;">
+          <button type="submit" class="btn-delete">
+            <i class="fas fa-trash"></i> Remove
+          </button>
+        </form>
+      </div>
+    </div>
+  </form>
+</div>
+
+      </div>
+    <% }) %>
+  <% } %>
+
+  <!-- Divider -->
+  <div class="fancy-hr">· · ·</div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <% if (currentPage > 1) { %>
+      <a href="/feed?page=<%= currentPage - 1 %>" class="page-btn">
+        <i class="fas fa-arrow-left"></i> Previous
+      </a>
+    <% } %>
+
+    <span class="page-counter">Page <%= currentPage %></span>
+
+    <% if (posts.length === pageLimit) { %>
+      <a href="/feed?page=<%= currentPage + 1 %>" class="page-btn">
+        Next <i class="fas fa-arrow-right"></i>
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span class="footer-brand">NexusFeed</span>
+    <span class="footer-copy">real-time connection · share updates · express freely</span>
+  </footer>
+
+</div>
+
+<script>
+  // Apply animation delays
+  document.querySelectorAll(".post[data-index]").forEach(post => {
+    post.style.animationDelay = (parseInt(post.dataset.index) * 0.07) + "s";
+  });
+
+  // Live date in masthead
+  const now = new Date();
+  document.getElementById('day-num').textContent = now.getDate();
+  document.getElementById('month-year').textContent =
+    now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+  // Show chosen filename next to file inputs
+  document.querySelectorAll('input[type="file"]').forEach(inp => {
+    inp.addEventListener('change', () => {
+      const hint = inp.closest('.file-row')?.querySelector('.file-hint')
+                || inp.closest('.edit-file-row')?.querySelector('span');
+      if (hint && inp.files[0]) hint.textContent = inp.files[0].name;
+    });
+  });
+
+  // ── Edit toggle ──────────────────────────────────────────
+  document.querySelectorAll('.btn-edit-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const panel    = document.getElementById(targetId);
+      const isOpen   = panel.classList.contains('open');
+
+      // Close all other open panels first
+      document.querySelectorAll('.edit-section.open').forEach(p => {
+        p.classList.remove('open');
+      });
+      document.querySelectorAll('.btn-edit-toggle.active').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-expanded', 'false');
+        b.innerHTML = '<i class="fas fa-pencil-alt"></i> Edit';
+      });
+
+      // Toggle the clicked one
+      if (!isOpen) {
+        panel.classList.add('open');
+        btn.classList.add('active');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.innerHTML = '<i class="fas fa-times"></i> Close';
+        // Scroll panel into view smoothly
+        setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+      }
+    });
+  });
+</script>
+</body>
+</html>
